@@ -22,6 +22,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 }
 ?>
 
+<!-- Form login -->
 <form method="POST">
     Username: <input type="text" name="username" required><br><br>
     Password: <input type="password" name="password" required><br><br>
