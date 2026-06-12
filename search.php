@@ -1,14 +1,29 @@
 <?php
 include 'config/database.php';
+session_start();
 
-$name = $_GET['q']; // Celah: Input langsung digunakan tanpa Prepared Statements
+// Tutup akses jika belum login
+if (!isset($_SESSION['user'])) {
+    header("Location: login.php");
+    exit;
+}
 
-// Vektor Serangan: ' OR '1'='1
-$query = "SELECT * FROM patients WHERE name LIKE '%$name%'";
-$result = mysqli_query($conn, $query);
+// Ambil input dari URL dengan fallback kosong
+$keyword = $_GET['q'] ?? '';
+
+// Prepared statement untuk menutup SQL Injection
+$stmt = $conn->prepare("SELECT * FROM patients WHERE name LIKE ?");
+$searchParam = "%$keyword%";
+$stmt->bind_param("s", $searchParam);
+$stmt->execute();
+$result = $stmt->get_result();
 
 echo "<h1>Hasil Pencarian Pasien:</h1>";
-while($row = mysqli_fetch_assoc($result)) {
-    echo "Nama: " . $row['name'] . " | NIK: " . $row['nik'] . "<br>";
+
+// Escape output untuk mencegah XSS
+while($row = $result->fetch_assoc()) {
+    $name = htmlspecialchars($row['name'], ENT_QUOTES, 'UTF-8');
+    $nik  = htmlspecialchars($row['nik'], ENT_QUOTES, 'UTF-8');
+    echo "Nama: $name | NIK: $nik<br>";
 }
 ?>
