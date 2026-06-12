@@ -3,8 +3,16 @@ include 'config/database.php';
 include 'includes/header.php';
 session_start();
 
-// Celah: Tidak ada pengecekan session yang kuat (header redirection bisa di-bypass)
-// Mahasiswa harus menambahkan proteksi isset($_SESSION['user'])
+// Tambahkan proteksi session untuk menutup Broken Authentication
+if (!isset($_SESSION['user'])) {
+    header("Location: login.php");
+    exit;
+}
+
+// Ambil data pasien menggunakan prepared statement
+$stmt = $conn->prepare("SELECT id, name FROM patients");
+$stmt->execute();
+$result = $stmt->get_result();
 ?>
 
 <h2>Dashboard Dokter</h2>
@@ -13,10 +21,11 @@ session_start();
 <h3>Daftar Pasien Terbaru:</h3>
 <ul>
 <?php
-$query = "SELECT id, name FROM patients";
-$result = mysqli_query($conn, $query);
-while($row = mysqli_fetch_assoc($result)) {
-    echo "<li>" . $row['name'] . " - <a href='detail_pasien.php?id=" . $row['id'] . "'>Lihat Detail</a></li>";
+while($row = $result->fetch_assoc()) {
+    // Escape output untuk mencegah XSS
+    $name = htmlspecialchars($row['name'], ENT_QUOTES, 'UTF-8');
+    $id   = (int)$row['id']; // casting ke int untuk keamanan
+    echo "<li>$name - <a href='detail_pasien.php?id=$id'>Lihat Detail</a></li>";
 }
 ?>
 </ul>

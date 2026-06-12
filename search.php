@@ -2,7 +2,6 @@
 include 'config/database.php';
 session_start();
 
-// Tutup akses jika belum login
 if (!isset($_SESSION['user'])) {
     header("Location: login.php");
     exit;
