@@ -30,7 +30,6 @@ if (isset($row['nik_encrypted'])) {
     $nik = htmlspecialchars($row['nik'], ENT_QUOTES, 'UTF-8');
 }
 ?>
-
 <h1>Detail Rekam Medis</h1>
 <p>Nama: <?php echo $name; ?></p>
 <p>NIK: <?php echo $nik; ?></p>
